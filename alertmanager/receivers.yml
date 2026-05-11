@@ -10,8 +10,8 @@ alertmanager:
       - name: telegram-default
         telegram_configs:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
-            chat_id: -1003943376250
-            message_thread_id: 13
+            chat_id: YOUR_TELEGRAM_CHAT_ID
+            message_thread_id: YOUR_TELEGRAM_MESSAGE_THREAD_ID
             parse_mode: "HTML"
             send_resolved: true
             message: '{{ template "telegram.custom" . }}'
@@ -19,8 +19,8 @@ alertmanager:
       - name: telegram-node-ram
         telegram_configs:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
-            chat_id: -1003943376250
-            message_thread_id: 2
+            chat_id: YOUR_TELEGRAM_CHAT_ID
+            message_thread_id: YOUR_TELEGRAM_MESSAGE_THREAD_ID
             parse_mode: "HTML"
             send_resolved: true
             message: '{{ template "telegram.custom" . }}'
@@ -28,8 +28,8 @@ alertmanager:
       - name: telegram-node-cpu
         telegram_configs:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
-            chat_id: -1003943376250
-            message_thread_id: 5
+            chat_id: YOUR_TELEGRAM_CHAT_ID
+            message_thread_id: YOUR_TELEGRAM_MESSAGE_THREAD_ID
             parse_mode: "HTML"
             send_resolved: true
             message: '{{ template "telegram.custom" . }}'
@@ -37,8 +37,8 @@ alertmanager:
       - name: telegram-node-disk
         telegram_configs:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
-            chat_id: -1003943376250
-            message_thread_id: 9
+            chat_id: YOUR_TELEGRAM_CHAT_ID
+            message_thread_id: YOUR_TELEGRAM_MESSAGE_THREAD_ID
             parse_mode: "HTML"
             send_resolved: true
             message: '{{ template "telegram.custom" . }}'
@@ -46,8 +46,8 @@ alertmanager:
       - name: telegram-pods
         telegram_configs:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
-            chat_id: -1003943376250
-            message_thread_id: 11
+            chat_id: YOUR_TELEGRAM_CHAT_ID
+            message_thread_id: YOUR_TELEGRAM_MESSAGE_THREAD_ID
             parse_mode: "HTML"
             send_resolved: true
             message: '{{ template "telegram.custom" . }}'
