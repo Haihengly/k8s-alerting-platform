@@ -1,0 +1,24 @@
+{{- define "pod" }}
+────────────────────
+{{ if eq .Status "firing" }}🚨 <b>FIRING  |</b> {{ else }}✅ <b>RESOLVED  |</b> {{ end }} <b>{{ .CommonLabels.alertname }}</b>
+────────────────────
+{{- if .CommonLabels.node }}
+🖥️ <b>Node      :</b> <code>{{ .CommonLabels.node }}</code>
+{{- end }}
+{{- if .CommonLabels.namespace }}
+🔖 <b>Namespace :</b> <code>{{ .CommonLabels.namespace }}</code>
+{{- end }}
+{{- if .CommonLabels.pod }}
+🗳️ <b>Pod       :</b> <code>{{ .CommonLabels.pod }}</code>
+{{- end }}
+{{- $selected := index .Alerts 0 -}}
+{{- range .Alerts }}
+  {{- if eq .Labels.part "usage" }}
+    {{- $selected = . -}}
+  {{- end }}
+{{- end }}
+{{- if $selected.Annotations.description }}
+📃 <b>Description :</b> <code>{{ $selected.Annotations.description }}</code>
+{{- end }}
+────────────────────
+{{ end }} 

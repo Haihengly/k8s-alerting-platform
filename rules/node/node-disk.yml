@@ -1,0 +1,122 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-disk
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  # Recording Rules - ROOT Filesystem Only (/)
+  - name: node-disk.recording
+    rules:
+    # Total disk size for "/"
+    - record: node:disk:total_bytes
+      expr: |
+        node_filesystem_size_bytes{
+          mountpoint="/",
+          fstype!~"tmpfs|overlay|squashfs|aufs"
+        }
+
+    # Available disk space for "/"
+    - record: node:disk:avail_bytes
+      expr: |
+        node_filesystem_avail_bytes{
+          mountpoint="/",
+          fstype!~"tmpfs|overlay|squashfs|aufs"
+        }
+
+    # Used disk space (bytes)
+    - record: node:disk:used_bytes
+      expr: node:disk:total_bytes - node:disk:avail_bytes
+
+    # Used ratio (0..1)
+    - record: node:disk:used_ratio
+      expr: node:disk:used_bytes / node:disk:total_bytes
+
+
+  # Alerts - ROOT Filesystem Only (/)
+  - name: node-disk.alerts
+    rules:
+    
+    # 1️⃣ Main trigger - Disk usage %
+    - alert: NodeDiskUsagePercentage
+      expr: |
+        (
+          100 * node:disk:used_ratio
+          * on(instance) group_left(nodename)
+            node_uname_info
+        ) > 90
+      for: 15m
+      labels:
+        severity: warning
+        scope: cluster
+        part: usage
+        alertgroup: NodeDiskHigh
+      annotations:
+        summary: "Root disk usage high"
+        description: "on Root disk '/' on {{ $labels.nodename }} usage is {{ printf \"%.2f\" $value }}%"
+        value: "{{ printf \"%.2f\" $value }}%"
+
+    # 2️⃣ Total size
+    - alert: NodeDiskTotal
+      expr: |
+        (
+          node:disk:total_bytes
+          * on(instance) group_left(nodename)
+            node_uname_info
+        )
+        and on(instance)
+          (node:disk:used_ratio > 0.90)
+      for: 15m
+      labels:
+        severity: warning
+        scope: cluster
+        part: total
+        alertgroup: NodeDiskHigh
+      annotations:
+        summary: "Node disk total info"
+        description: "Root disk '/' on {{ $labels.nodename }} total size is {{ humanize1024 $value }}"
+        value: "{{ humanize1024 $value }}"
+
+    # 3️⃣ Used size
+    - alert: NodeDiskUsed
+      expr: |
+        (
+          node:disk:used_bytes
+          * on(instance) group_left(nodename)
+            node_uname_info
+        )
+        and on(instance)
+          (node:disk:used_ratio > 0.90)
+      for: 15m
+      labels:
+        severity: warning
+        scope: cluster
+        part: used
+        alertgroup: NodeDiskHigh
+      annotations:
+        summary: "Node disk used info"
+        description: "Root disk '/' on {{ $labels.nodename }} used size is {{ humanize1024 $value }}"
+        value: "{{ humanize1024 $value }}"
+
+    # 4️⃣ Available size
+    - alert: NodeDiskAvailable
+      expr: |
+        (
+          node:disk:avail_bytes
+          * on(instance) group_left(nodename)
+            node_uname_info
+        )
+        and on(instance)
+          (node:disk:used_ratio > 0.90)
+      for: 15m
+      labels:
+        severity: warning
+        scope: cluster
+        part: avail
+        alertgroup: NodeDiskHigh
+      annotations:
+        summary: "Node disk available info"
+        description: "Root disk '/' on {{ $labels.nodename }} available size is {{ humanize1024 $value }}"
+        value: "{{ humanize1024 $value }}"

@@ -1,0 +1,12 @@
+{{- define "node-resource" -}}
+{{- $alert := index .Alerts 0 -}}
+{{- if match "^NodeMemory" $alert.Labels.alertname -}}
+  {{- template "view.memory" . -}}
+{{- else if match "^NodeCPU" $alert.Labels.alertname }}
+  {{ template "view.cpu" . }}
+{{- else if match "^NodeDisk" $alert.Labels.alertname }}
+  {{ template "view.disk" . }}
+{{ else }}
+<i>────────────────────</i>
+{{ end }}
+{{- end }} 

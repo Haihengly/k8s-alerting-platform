@@ -1,0 +1,11 @@
+{{- define "telegram.custom"}}
+{{- $alert := index .Alerts 0 -}}
+{{- if eq $alert.Labels.scope "pod" -}}
+  {{- template "pod" . }}
+{{- else if eq $alert.Labels.scope "cluster" -}}
+  {{- template "node" . }}
+{{- else -}}
+  {{- template "default" . }}
+{{- end -}}
+{{- template "telegram.datetime" . -}}
+{{- end }} 

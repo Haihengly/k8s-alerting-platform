@@ -1,0 +1,106 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-memory
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: node-memory.recording
+    rules:
+    - record: node:mem:total_bytes
+      expr: node_memory_MemTotal_bytes
+    - record: node:mem:avail_bytes
+      expr: node_memory_MemAvailable_bytes
+    - record: node:mem:used_bytes
+      expr: node:mem:total_bytes - node:mem:avail_bytes
+    - record: node:mem:used_ratio
+      expr: node:mem:used_bytes / node:mem:total_bytes
+
+  - name: node-memory.alerts
+    rules:
+    # 1) Usage % (main trigger)
+    - alert: NodeMemoryUsagePercent
+      expr: |
+        (
+          100 * node:mem:used_ratio
+        )
+        * on(instance) group_left(nodename) node_uname_info
+        > 90
+      for: 5m
+      labels:
+        severity: warning
+        scope: cluster
+        part: usage
+        alertgroup: NodeMemoryHigh
+      annotations:
+        summary: "Node memory usage high"
+        description: "Node memory usage info"
+        value: "{{ printf \"%.2f\" $value }}%"
+        top_pods: |
+          {{ range query (printf `topk(3, sum by(namespace,pod)(container_memory_working_set_bytes{container!="",image!="" ,node="%s"}))` $labels.nodename) -}}
+          🧩 Pod : {{ .Labels.pod }} 
+
+          ⚙️ Namespace : {{ .Labels.namespace }} 
+
+          📊 Usage : {{ .Value | humanize1024 }}
+          -------------------
+          {{ end }}
+
+    # 2) Total (only when usage high)
+    - alert: NodeMemoryTotal
+      expr: |
+        (
+          node:mem:total_bytes
+          * on(instance) group_left(nodename) node_uname_info
+        )
+        and on(instance) (node:mem:used_ratio > 0.90)
+      for: 5m
+      labels:
+        severity: warning
+        scope: cluster
+        part: total
+        alertgroup: NodeMemoryHigh
+      annotations:
+        summary: "Node memory total info"
+        description: "Node {{ $labels.nodename }} total memory is {{ humanize1024 $value }}"
+        value: "{{ humanize1024 $value }}"
+
+    # 3) Used (only when usage high)
+    - alert: NodeMemoryUsed
+      expr: |
+        (
+          node:mem:used_bytes
+          * on(instance) group_left(nodename) node_uname_info
+        )
+        and on(instance) (node:mem:used_ratio > 0.90)
+      for: 5m
+      labels:
+        severity: warning
+        scope: cluster
+        part: used
+        alertgroup: NodeMemoryHigh
+      annotations:
+        summary: "Node memory used info"
+        description: "Node {{ $labels.nodename }} used memory is {{ humanize1024 $value }}"
+        value: "{{ humanize1024 $value }}"
+
+    # 4) Available (only when usage high)
+    - alert: NodeMemoryAvailable
+      expr: |
+        (
+          node:mem:avail_bytes
+          * on(instance) group_left(nodename) node_uname_info
+        )
+        and on(instance) (node:mem:used_ratio > 0.90)
+      for: 5m
+      labels:
+        severity: warning
+        scope: cluster
+        part: avail
+        alertgroup: NodeMemoryHigh
+      annotations:
+        summary: "Node memory available info"
+        description: "Node {{ $labels.nodename }} available memory is {{ humanize1024 $value }}"
+        value: "{{ humanize1024 $value }}"

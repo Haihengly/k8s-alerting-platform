@@ -1,0 +1,53 @@
+alertmanager:
+  alertmanagerSpec:
+    secrets:
+      - alertmanager-secret
+
+  config:
+    receivers:
+      - name: "null"
+
+      - name: telegram-default
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
+            chat_id: -1003943376250
+            message_thread_id: 13
+            parse_mode: "HTML"
+            send_resolved: true
+            message: '{{ template "telegram.custom" . }}'
+
+      - name: telegram-node-ram
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
+            chat_id: -1003943376250
+            message_thread_id: 2
+            parse_mode: "HTML"
+            send_resolved: true
+            message: '{{ template "telegram.custom" . }}'
+
+      - name: telegram-node-cpu
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
+            chat_id: -1003943376250
+            message_thread_id: 5
+            parse_mode: "HTML"
+            send_resolved: true
+            message: '{{ template "telegram.custom" . }}'
+
+      - name: telegram-node-disk
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
+            chat_id: -1003943376250
+            message_thread_id: 9
+            parse_mode: "HTML"
+            send_resolved: true
+            message: '{{ template "telegram.custom" . }}'
+
+      - name: telegram-pods
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-secret/bot_token
+            chat_id: -1003943376250
+            message_thread_id: 11
+            parse_mode: "HTML"
+            send_resolved: true
+            message: '{{ template "telegram.custom" . }}'

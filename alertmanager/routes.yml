@@ -1,0 +1,36 @@
+alertmanager:
+  config:
+    route:
+      receiver: telegram-default
+      group_by: ['alertgroup', 'nodename']
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 2h
+      routes:
+        # silence watchdog
+        - receiver: "null"
+          matchers:
+          - alertname="Watchdog"
+
+        # silence k8s internal component targets
+        - receiver: "null"
+          matchers:
+          - alertname=~"TargetDown|etcdMembersDown|etcdInsufficientMembers"
+          # - job=~"kube-scheduler|kube-proxy|kube-etcd|kube-controller-manager"
+
+        # silence k8s app
+        - receiver: "null"
+          matchers:
+          - alertname=~"KubePodCrashLooping|KubePodNotReady|KubeDeploymentReplicasMismatch|KubeDeploymentRolloutStuck|KubeletClientCertificateRenewalErrors"
+
+        - receiver: telegram-pods
+          matchers: ['alertgroup="PodAlert"'] 
+
+        - receiver: telegram-node-ram
+          matchers: ['alertgroup="NodeMemoryHigh"']
+
+        - receiver: telegram-node-cpu
+          matchers: ['alertgroup="NodeCPUHigh"'] 
+
+        - receiver: telegram-node-disk
+          matchers: ['alertgroup="NodeDiskHigh"'] 

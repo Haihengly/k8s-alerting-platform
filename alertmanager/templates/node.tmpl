@@ -1,0 +1,32 @@
+{{- define "node" -}}
+────────────────────
+{{ if eq .Status "firing" }}🚨 <b>FIRING  |</b> {{ else }}✅ <b>RESOLVED  |</b> {{ end }} <b>{{ .GroupLabels.alertgroup }}</b>
+────────────────────
+{{- $selected := index .Alerts 0 -}}
+{{- range .Alerts }}
+  {{- if eq .Labels.part "usage" }}
+    {{- $selected = . -}}
+  {{- end }}
+{{- end }}
+{{- if .GroupLabels.nodename }}
+🖥️ <b>Node  :</b> <code>{{ .GroupLabels.nodename }}</code>
+{{- end }}
+{{- $usage := "" -}}
+{{- range .Alerts -}}
+  {{- if eq .Labels.part "usage" -}}{{- $usage = .Annotations.value -}}{{- end -}}
+{{- end }}
+📊 <b>Usage :</b> <code>{{ $usage }}</code>
+{{- template "node-resource" . }}
+{{- if $selected.Annotations.top_pods }}
+{{- $resource := "Resource" -}}
+{{- if eq .GroupLabels.alertgroup "NodeMemoryHigh" }}
+  {{- $resource = "Memory" -}}
+{{- end -}}
+{{- if eq .GroupLabels.alertgroup "NodeCPUHigh" }}
+  {{- $resource = "CPU" -}}
+{{- end -}}
+<b><i>Top 3 Highest {{ $resource }} Usage Pods</i></b>
+────────────────────
+<code>{{- $selected.Annotations.top_pods }}</code>
+{{- end -}}
+{{- end -}}

@@ -1,0 +1,14 @@
+alertmanager:
+  alertmanagerSpec:
+    volumes:
+      - name: alertmanager-templates
+        secret:
+          secretName: alertmanager-templates
+    volumeMounts:
+      - name: alertmanager-templates
+        mountPath: /etc/alertmanager/custom-templates
+        readOnly: true
+
+  config:
+    templates:
+      - '/etc/alertmanager/custom-templates/*.tmpl'

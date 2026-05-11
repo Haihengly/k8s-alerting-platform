@@ -1,0 +1,15 @@
+{{- define "summary" -}}
+{{- $selected := index .Alerts 0 -}}
+{{- range .Alerts }}
+  {{- if eq .Labels.part "usage" }}
+    {{- $selected = . -}}
+  {{- end }}
+{{- end }}
+{{- if $selected.Annotations.summary }}
+📃 <b>Summary :</b> <code>{{ $selected.Annotations.summary }}</code>
+{{ end }}
+{{- if $selected.Annotations.description }}
+📃 <b>Description :</b> <code>{{ $selected.Annotations.description }}</code>
+{{- end }}
+────────────────────
+{{- end }}

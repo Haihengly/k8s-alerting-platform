@@ -1,0 +1,17 @@
+{{- define "view.cpu" -}}
+{{- $cores := "" -}}
+{{- range .Alerts -}}
+  {{- if eq .Labels.part "cores" -}}
+    {{- $cores = .Annotations.value -}}
+  {{- end -}}
+{{- end -}}
+{{- if $cores -}}
+🧠<b>CPU Cores :</b> <code>{{ $cores }}</code>
+{{- end }}
+────────────────────
+{{- if ne .Status "firing" }}
+<i>CPU usage has returned to normal.</i>
+────────────────────
+{{- end }} 
+{{ end }}
+ 

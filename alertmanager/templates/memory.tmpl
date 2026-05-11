@@ -1,0 +1,19 @@
+{{- define "view.memory" -}}
+{{- $total := "" -}}
+{{- $used := "" -}}
+{{- $avail := "" -}}
+{{- range .Alerts -}}
+  {{- if eq .Labels.part "total" -}}{{- $total = .Annotations.value -}}{{- end -}}
+  {{- if eq .Labels.part "used" -}}{{- $used = .Annotations.value -}}{{- end -}}
+  {{- if eq .Labels.part "avail" -}}{{- $avail = .Annotations.value -}}{{- end -}}
+{{- end }}
+────────────────────
+💾 <b>Total  :</b> <code>{{ $total }}</code>
+📈 <b>Used   :</b> <code>{{ $used }}</code>
+📦 <b>Free   :</b> <code>{{ $avail }}</code>
+────────────────────
+{{- if ne .Status "firing" }}
+<i>Memory usage has returned to normal.</i>
+────────────────────
+{{- end }}
+{{ end }}

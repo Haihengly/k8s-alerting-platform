@@ -1,0 +1,11 @@
+{{- define "telegram.datetime" }}
+{{- $a := index .Alerts 0 -}}
+{{- if eq .Status "firing" -}}
+🕐 <b>{{ $a.StartsAt | tz "Asia/Phnom_Penh" | date "02-Jan-2006" }}</b> | <b>{{ $a.StartsAt | tz "Asia/Phnom_Penh" | date "Monday" }}</b> | <b>{{ $a.StartsAt | tz "Asia/Phnom_Penh" | date "15:04:05" }}</b>
+────────────────────
+{{- else -}}
+🕐 <b>{{ $a.StartsAt | tz "Asia/Phnom_Penh" | date "02-Jan-2006" }}</b> | <b>{{ $a.StartsAt | tz "Asia/Phnom_Penh" | date "Monday" }}</b> | <b>{{ $a.StartsAt | tz "Asia/Phnom_Penh" | date "15:04:05" }}</b>
+⏳ <b>Duration  :</b> <code>{{ $a.EndsAt.Sub $a.StartsAt }}</code>
+────────────────────
+{{- end -}}
+{{- end -}}

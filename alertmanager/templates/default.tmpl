@@ -1,0 +1,15 @@
+{{ define "default" }}
+────────────────────
+{{ if eq .Status "firing" }}🚨 <b>FIRING  |</b> {{ else }}✅ <b>RESOLVED  |</b> {{ end }} <b>{{ .CommonLabels.alertname }}</b>
+────────────────────
+{{- if .CommonLabels.instance }}
+🏷️ <b>Instance  :</b> <code>{{ .CommonLabels.instance }}</code>
+{{- end }}
+{{- if .CommonLabels.namespace }}
+🔖 <b>Namespace :</b> <code>{{ .CommonLabels.namespace }}</code>
+{{- end }}
+{{- if .CommonLabels.pod }}
+🗳️ <b>Pod       :</b> <code>{{ .CommonLabels.pod }}</code>
+{{- end }}
+{{ template "summary" . }}
+{{ end }} 
